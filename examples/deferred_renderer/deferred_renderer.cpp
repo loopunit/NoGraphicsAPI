@@ -155,7 +155,8 @@ int main()
 {
     // Init
     void* window = open_example_window("NoGraphicsAPI deferred renderer", initial_width, initial_height);
-    Device* device = create_device({.window = window, .swapchain_format = Format::bgra8_srgb}).device;
+    Device* device =
+        create_device({ .window = get_example_window(window), .display = get_example_display(window), .swapchain_format = Format::bgra8_srgb }).device;
 
     if (!window || !device)
     {
@@ -232,6 +233,7 @@ int main()
     uint32 descriptor_row = 0;
     double previous_time = example_time_seconds();
     float rotation_angle = 0.0f;
+    uint32x2 drawable_extent{};
 
     TimelinePoint latest_completion{.semaphore = create_timeline_semaphore(device)};
     DeleteQueue delete_queue(latest_completion.semaphore, frames_in_flight);
@@ -239,6 +241,8 @@ int main()
 
     while (pump_example_window(window))
     {
+        drawable_extent = get_example_window_size(window);
+
         // Limit the application to two frames in flight so double-buffered descriptors are safe to reuse
         if (latest_completion.value >= frames_in_flight)
         {
@@ -250,6 +254,7 @@ int main()
         CommandPool* command_pool = command_pools[latest_completion.value % frames_in_flight];
         reset_command_pool(command_pool);
         CommandBuffer* commands = begin_commands(command_pool);
+        set_drawable_extent(device, drawable_extent);
         const SwapchainFrame frame = acquire(commands);
         if (!frame.render_view)
             continue;

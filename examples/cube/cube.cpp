@@ -76,7 +76,7 @@ namespace {
 int main() {
 	// Init
 	void* window = open_example_window("NoGraphicsAPI spinning textured cube", width, height);
-    Device* device = create_device({.window = window, .swapchain_format = Format::bgra8_srgb}).device;
+  Device* device = create_device({ .window = get_example_window(window), .display = get_example_display(window), .swapchain_format = Format::bgra8_srgb }).device;
 
     if (!window || !device)
     {
@@ -154,17 +154,20 @@ int main() {
 	PlacedTexture depth{};
 	RenderView* depth_render_view = nullptr;
 	uint32x2 depth_extent{};
+	uint32x2 drawable_extent{};
 	uint64 frame_index = 0;
     const float4x4 view = math::look_at_rh({.x = 0.0f, .y = 3.0f, .z = 5.0f}, {.x = 0.0f, .y = 0.0f, .z = 0.0f}, {.x = 0.0f, .y = 1.0f, .z = 0.0f});
 
 	while (pump_example_window(window))
 	{
+        drawable_extent = get_example_window_size(window);
         if (latest_completion.value >= 2)
             wait_timeline({.semaphore = latest_completion.semaphore, .value = latest_completion.value - 1});
         BumpAllocator frame_data(frame_ranges[latest_completion.value % 2]);
         CommandPool* command_pool = command_pools[latest_completion.value % 2];
         reset_command_pool(command_pool);
         CommandBuffer* commands = begin_commands(command_pool);
+        set_drawable_extent(device, drawable_extent);
         const SwapchainFrame frame = acquire(commands);
         if (!frame.render_view)
             continue;

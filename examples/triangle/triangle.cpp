@@ -11,7 +11,8 @@ int main()
     constexpr uint32 height = 512;
 
     void* window = open_example_window("NoGraphicsAPI triangle", width, height);
-    Device* device = create_device({.window = window, .swapchain_format = Format::bgra8_srgb}).device;
+    Device* device =
+        create_device({ .window = get_example_window(window), .display = get_example_display(window), .swapchain_format = Format::bgra8_srgb }).device;
 
     if (!window || !device)
     {
@@ -40,14 +41,17 @@ int main()
 
     TimelinePoint latest_completion{ .semaphore = create_timeline_semaphore(device) };
     CommandPool* command_pools[] = {create_command_pool(device), create_command_pool(device)};
+    uint32x2 drawable_extent{};
 
     while (pump_example_window(window))
     {
+        drawable_extent = get_example_window_size(window);
         if (latest_completion.value >= 2)
             wait_timeline({.semaphore = latest_completion.semaphore, .value = latest_completion.value - 1});
         CommandPool* command_pool = command_pools[latest_completion.value % 2];
         reset_command_pool(command_pool);
         CommandBuffer* commands = begin_commands(command_pool);
+        set_drawable_extent(device, drawable_extent);
         const SwapchainFrame frame = acquire(commands);
         if (!frame.render_view)
             continue;
