@@ -7,29 +7,146 @@
   },
   "configurePresets": [
     {
-      "name": "msvc",
-      "displayName": "Visual Studio 2022 x64",
-      "description": "Generate a Visual Studio solution for the NoGraphicsAPI library, examples, and tests.",
-      "generator": "Visual Studio 17 2022",
-      "architecture": "x64",
-      "binaryDir": "${sourceDir}/build-msvc",
+      "name": "defaults",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "generator": "Ninja Multi-Config",
       "cacheVariables": {
+        "CMAKE_MODULE_PATH": "${sourceDir}/cmake/modules",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/${presetName}",
         "NOGRAPHICSAPI_BUILD_EXAMPLES": true,
         "NOGRAPHICSAPI_BUILD_TESTS": true
       }
+    },
+    {
+      "name": "defaults-windows",
+      "hidden": true,
+      "inherits": [
+        "defaults"
+      ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {}
+    },
+    {
+      "name": "defaults-linux",
+      "hidden": true,
+      "inherits": [
+        "defaults"
+      ],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "clang-x86_64-windows-msvc",
+      "displayName": "Clang x86_64 Windows (MSVC ABI)",
+      "inherits": [
+        "defaults-windows"
+      ],
+      "toolchainFile": "${sourceDir}/cmake/toolchains/clang-x86_64-windows-msvc.cmake"
+    },
+    {
+      "name": "cl-x86_64-windows-msvc",
+      "displayName": "CL.exe x86_64 Windows (MSVC ABI)",
+      "inherits": [
+        "defaults-windows"
+      ],
+      "toolchainFile": "${sourceDir}/cmake/toolchains/cl-x86_64-windows-msvc.cmake"
+    },
+    {
+      "name": "gcc-x86_64-linux-gnu",
+      "displayName": "G++ x86_64 Linux (GNU ABI)",
+      "inherits": [
+        "defaults-linux"
+      ],
+      "toolchainFile": "${sourceDir}/cmake/toolchains/gcc-x86_64-linux-gnu.cmake"
+    },
+    {
+      "name": "clang-x86_64-linux-gnu",
+      "displayName": "Clang x86_64 Linux (GNU ABI)",
+      "inherits": [
+        "defaults-linux"
+      ],
+      "toolchainFile": "${sourceDir}/cmake/toolchains/clang-x86_64-linux-gnu.cmake"
     }
   ],
   "buildPresets": [
     {
-      "name": "msvc-debug",
-      "displayName": "MSVC Debug",
-      "configurePreset": "msvc",
+      "name": "clang-x86_64-windows-msvc-debug",
+      "displayName": "Clang x86_64 Windows (MSVC ABI) Debug",
+      "configurePreset": "clang-x86_64-windows-msvc",
       "configuration": "Debug"
     },
     {
-      "name": "msvc-release",
-      "displayName": "MSVC Release",
-      "configurePreset": "msvc",
+      "name": "clang-x86_64-windows-msvc-relwithdebinfo",
+      "displayName": "Clang x86_64 Windows (MSVC ABI) RelWithDebInfo",
+      "configurePreset": "clang-x86_64-windows-msvc",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "clang-x86_64-windows-msvc-release",
+      "displayName": "Clang x86_64 Windows (MSVC ABI) Release",
+      "configurePreset": "clang-x86_64-windows-msvc",
+      "configuration": "Release"
+    },
+    {
+      "name": "cl-x86_64-windows-msvc-debug",
+      "displayName": "CL.exe x86_64 Windows (MSVC ABI) Debug",
+      "configurePreset": "cl-x86_64-windows-msvc",
+      "configuration": "Debug"
+    },
+    {
+      "name": "cl-x86_64-windows-msvc-relwithdebinfo",
+      "displayName": "CL.exe x86_64 Windows (MSVC ABI) RelWithDebInfo",
+      "configurePreset": "cl-x86_64-windows-msvc",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "cl-x86_64-windows-msvc-release",
+      "displayName": "CL.exe x86_64 Windows (MSVC ABI) Release",
+      "configurePreset": "cl-x86_64-windows-msvc",
+      "configuration": "Release"
+    },
+    {
+      "name": "gcc-x86_64-linux-gnu-debug",
+      "displayName": "G++ x86_64 Linux (GNU ABI) Debug",
+      "configurePreset": "gcc-x86_64-linux-gnu",
+      "configuration": "Debug"
+    },
+    {
+      "name": "gcc-x86_64-linux-gnu-relwithdebinfo",
+      "displayName": "G++ x86_64 Linux (GNU ABI) RelWithDebInfo",
+      "configurePreset": "gcc-x86_64-linux-gnu",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "gcc-x86_64-linux-gnu-release",
+      "displayName": "G++ x86_64 Linux (GNU ABI) Release",
+      "configurePreset": "gcc-x86_64-linux-gnu",
+      "configuration": "Release"
+    },
+    {
+      "name": "clang-x86_64-linux-gnu-debug",
+      "displayName": "Clang x86_64 Linux (GNU ABI) Debug",
+      "configurePreset": "clang-x86_64-linux-gnu",
+      "configuration": "Debug"
+    },
+    {
+      "name": "clang-x86_64-linux-gnu-relwithdebinfo",
+      "displayName": "Clang x86_64 Linux (GNU ABI) RelWithDebInfo",
+      "configurePreset": "clang-x86_64-linux-gnu",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "clang-x86_64-linux-gnu-release",
+      "displayName": "Clang x86_64 Linux (GNU ABI) Release",
+      "configurePreset": "clang-x86_64-linux-gnu",
       "configuration": "Release"
     }
   ],
@@ -37,7 +154,7 @@
     {
       "name": "msvc-debug",
       "displayName": "MSVC Debug tests",
-      "configurePreset": "msvc",
+      "configurePreset": "cl-x86_64-windows-msvc",
       "configuration": "Debug",
       "output": {
         "outputOnFailure": true
@@ -46,7 +163,7 @@
     {
       "name": "msvc-release",
       "displayName": "MSVC Release tests",
-      "configurePreset": "msvc",
+      "configurePreset": "cl-x86_64-windows-msvc",
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
