@@ -16,3 +16,4 @@ CMakeFiles/
 /examples/*/shaders/
 /*.ppm
 __pycache__/
+.devenv/
